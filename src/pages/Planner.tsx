@@ -1,11 +1,11 @@
 import { DndContext, DragOverlay, pointerWithin, useDraggable, useDroppable, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { del, get, post, put } from '../api';
 import { Modal } from '../components/Modal';
 import { Stepper } from '../components/PlanDialog';
 import { useDndSensors } from '../components/SortableList';
-import { addDays, dayMonth, today, weekdayLong, weekdayShort, weekNumber, weekStart } from '../dates';
+import { addDays, dayMonth, fromIso, today, weekdayLong, weekdayShort, weekNumber, weekStart } from '../dates';
 import { useLive, useStore } from '../store';
 import { MEALS, RECIPE_TYPES, type Meal, type PlanEntry, type RecipeSummary } from '../types';
 
@@ -88,23 +88,40 @@ export function PlannerPage() {
             </ul>
           </aside>
 
-          <div className="week-grid">
-            {days.map((d) => (
-              <section key={d} className={`day card${d === today() ? ' today' : ''}`}>
-                <h3>
-                  <span className="wd-long">{weekdayLong(d)}</span>
-                  <span className="wd-short">{weekdayShort(d)}</span> <small className="muted">{dayMonth(d)}</small>
-                </h3>
-                {MEALS.map((m) => (
-                  <MealCell key={m.id} id={`${d}|${m.id}`} label={m.label} onAdd={() => setPicker({ date: d, meal: m.id })}>
-                    {(entries ?? [])
-                      .filter((e) => e.date === d && e.meal === m.id)
-                      .map((e) => <EntryChip key={e.id} entry={e} canMove={isParent} onOpen={() => setEditing(e)} />)}
-                  </MealCell>
-                ))}
-              </section>
-            ))}
+          <div className="cal-scroll card">
+            <div className="cal" role="grid" aria-label="Wochenkalender">
+              <div className="cal-corner" />
+              {days.map((d, i) => (
+                <div key={d} role="columnheader" className={`cal-head${d === today() ? ' today' : ''}${i >= 5 ? ' weekend' : ''}`}>
+                  <span className="cal-wd">{weekdayShort(d)}</span>
+                  <span className="cal-date">{fromIso(d).getDate()}</span>
+                </div>
+              ))}
+              {MEALS.map((m) => (
+                <Fragment key={m.id}>
+                  <div className="cal-meal" role="rowheader">
+                    <span aria-hidden>{MEAL_ICON[m.id]}</span>
+                    <span>{m.label}</span>
+                  </div>
+                  {days.map((d, i) => (
+                    <MealCell key={d} id={`${d}|${m.id}`} label={`${weekdayLong(d)}, ${m.label}`}
+                      className={`${d === today() ? ' today' : ''}${i >= 5 ? ' weekend' : ''}`}
+                      onAdd={() => setPicker({ date: d, meal: m.id })}>
+                      {(entries ?? [])
+                        .filter((e) => e.date === d && e.meal === m.id)
+                        .map((e) => <EntryChip key={e.id} entry={e} canMove={isParent} onOpen={() => setEditing(e)} />)}
+                    </MealCell>
+                  ))}
+                </Fragment>
+              ))}
+            </div>
           </div>
+        </div>
+        <div className="cal-legend" aria-label="Legende">
+          <span><i style={{ background: 'var(--normal)' }} />Normal</span>
+          <span><i style={{ background: 'var(--tm)' }} />Thermomix</span>
+          <span><i style={{ background: 'var(--af)' }} />Airfryer</span>
+          <span><i style={{ background: 'var(--muted)' }} />Freitext</span>
         </div>
         <DragOverlay>
           {dragging && (
@@ -144,15 +161,14 @@ function DraggableRecipe({ recipe }: { recipe: RecipeSummary }) {
   );
 }
 
-function MealCell({ id, label, onAdd, children }: { id: string; label: string; onAdd(): void; children: React.ReactNode }) {
+const MEAL_ICON: Record<Meal, string> = { breakfast: '🌅', lunch: '☀️', dinner: '🌙' };
+
+function MealCell({ id, label, onAdd, children, className = '' }: { id: string; label: string; onAdd(): void; children: React.ReactNode; className?: string }) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
-    <div ref={setNodeRef} className={`meal-cell${isOver ? ' over' : ''}`}>
-      <div className="meal-label">
-        <span>{label}</span>
-        <button className="icon-btn small" onClick={onAdd} aria-label={`${label} hinzufügen`}>＋</button>
-      </div>
+    <div ref={setNodeRef} role="gridcell" className={`cal-cell${className}${isOver ? ' over' : ''}`}>
       {children}
+      <button className="cal-add" onClick={onAdd} aria-label={`${label} hinzufügen`}>＋</button>
     </div>
   );
 }
@@ -160,7 +176,7 @@ function MealCell({ id, label, onAdd, children }: { id: string; label: string; o
 function EntryChip({ entry, onOpen, canMove }: { entry: PlanEntry; onOpen(): void; canMove: boolean }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `e-${entry.id}`, data: { kind: 'entry', entry }, disabled: !canMove });
   return (
-    <div ref={setNodeRef} {...attributes} {...listeners} className={`entry-chip${isDragging ? ' dragging' : ''}${entry.recipe_id ? '' : ' free'}`}
+    <div ref={setNodeRef} {...attributes} {...listeners} className={`entry-chip type-${entry.recipe_type ?? 'free'}${isDragging ? ' dragging' : ''}${entry.recipe_id ? '' : ' free'}`}
       onClick={onOpen} role="button">
       {entry.recipe_id && (
         <span className="entry-thumb" style={entry.image_url ? { backgroundImage: `url("${entry.image_url}")` } : undefined} aria-hidden>

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { DB } from '../db.ts';
 import { tx } from '../db.ts';
 import type { EventHub } from '../events.ts';
+import { requireParent } from '../auth.ts';
 import { h, HttpError, int, isDate, str } from './util.ts';
 
 const MEALS = ['breakfast', 'lunch', 'dinner'];
@@ -14,6 +15,8 @@ export function addDays(date: string, days: number): string {
 
 export function planRouter(db: DB, events: EventHub) {
   const r = Router();
+  // Kinder dürfen Gerichte einplanen; verschieben, ändern und löschen nur Eltern
+  const parent = requireParent(db);
 
   r.get('/', h((req, res) => {
     const { from, to } = req.query;
@@ -47,7 +50,7 @@ export function planRouter(db: DB, events: EventHub) {
     res.status(201).json({ id: Number(info.lastInsertRowid) });
   }));
 
-  r.put('/:id', h((req, res) => {
+  r.put('/:id', parent, h((req, res) => {
     const id = Number(req.params.id);
     const e = db.prepare('SELECT * FROM meal_plan WHERE id = ?').get(id) as any;
     if (!e) throw new HttpError(404, 'Eintrag nicht gefunden.');
@@ -63,14 +66,14 @@ export function planRouter(db: DB, events: EventHub) {
     res.json({ ok: true });
   }));
 
-  r.delete('/:id', h((req, res) => {
+  r.delete('/:id', parent, h((req, res) => {
     db.prepare('DELETE FROM meal_plan WHERE id = ?').run(Number(req.params.id));
     events.broadcast('plan');
     res.json({ ok: true });
   }));
 
   // Woche kopieren: alle Einträge von 7 Tagen ab "from" nach "to" verschieben (Kopie)
-  r.post('/copy-week', h((req, res) => {
+  r.post('/copy-week', parent, h((req, res) => {
     const { from, to } = req.body ?? {};
     if (!isDate(from) || !isDate(to)) throw new HttpError(400, 'from/to fehlen.');
     const rows = db.prepare('SELECT * FROM meal_plan WHERE date BETWEEN ? AND ?').all(from, addDays(from, 6)) as any[];

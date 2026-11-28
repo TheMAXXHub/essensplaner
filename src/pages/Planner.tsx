@@ -12,7 +12,7 @@ import { MEALS, RECIPE_TYPES, type Meal, type PlanEntry, type RecipeSummary } fr
 type DragData = { kind: 'recipe'; recipe: RecipeSummary } | { kind: 'entry'; entry: PlanEntry };
 
 export function PlannerPage() {
-  const { recipes, me, toast, refresh } = useStore();
+  const { recipes, me, toast, refresh, isParent } = useStore();
   const nav = useNavigate();
   const [start, setStart] = useState(weekStart(today()));
   const end = addDays(start, 6);
@@ -60,10 +60,12 @@ export function PlannerPage() {
     <div className="page planner">
       <header className="page-head">
         <h1>Wochenplan</h1>
-        <div className="row wrap">
-          <button className="btn" onClick={copyPrev}>⧉ Vorwoche kopieren</button>
-          <button className="btn primary" onClick={() => nav(`/einkauf?vonPlan=${start}`)}>🛒 Einkaufsliste erstellen</button>
-        </div>
+        {isParent && (
+          <div className="row wrap">
+            <button className="btn" onClick={copyPrev}>⧉ Vorwoche kopieren</button>
+            <button className="btn primary" onClick={() => nav(`/einkauf?vonPlan=${start}`)}>🛒 Einkaufsliste erstellen</button>
+          </div>
+        )}
       </header>
       <div className="week-nav">
         <button className="btn" onClick={() => setStart(addDays(start, -7))} aria-label="Vorherige Woche">‹</button>
@@ -97,7 +99,7 @@ export function PlannerPage() {
                   <MealCell key={m.id} id={`${d}|${m.id}`} label={m.label} onAdd={() => setPicker({ date: d, meal: m.id })}>
                     {(entries ?? [])
                       .filter((e) => e.date === d && e.meal === m.id)
-                      .map((e) => <EntryChip key={e.id} entry={e} onOpen={() => setEditing(e)} />)}
+                      .map((e) => <EntryChip key={e.id} entry={e} canMove={isParent} onOpen={() => setEditing(e)} />)}
                   </MealCell>
                 ))}
               </section>
@@ -155,8 +157,8 @@ function MealCell({ id, label, onAdd, children }: { id: string; label: string; o
   );
 }
 
-function EntryChip({ entry, onOpen }: { entry: PlanEntry; onOpen(): void }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `e-${entry.id}`, data: { kind: 'entry', entry } });
+function EntryChip({ entry, onOpen, canMove }: { entry: PlanEntry; onOpen(): void; canMove: boolean }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `e-${entry.id}`, data: { kind: 'entry', entry }, disabled: !canMove });
   return (
     <div ref={setNodeRef} {...attributes} {...listeners} className={`entry-chip${isDragging ? ' dragging' : ''}${entry.recipe_id ? '' : ' free'}`}
       onClick={onOpen} role="button">
@@ -205,7 +207,7 @@ function PickRecipe({ title, recipes, onClose, onPick, meId }: {
 }
 
 function EditEntry({ entry, onClose }: { entry: PlanEntry; onClose(): void }) {
-  const { refresh } = useStore();
+  const { refresh, isParent } = useStore();
   const nav = useNavigate();
   const [servings, setServings] = useState(entry.servings);
   const [meal, setMeal] = useState<Meal>(entry.meal);
@@ -215,6 +217,18 @@ function EditEntry({ entry, onClose }: { entry: PlanEntry; onClose(): void }) {
     refresh('plan');
     onClose();
   };
+  if (!isParent) {
+    return (
+      <Modal title={entry.recipe_title ?? entry.title ?? 'Eintrag'} onClose={onClose}>
+        {entry.recipe_id ? (
+          <button className="btn block primary" onClick={() => nav(`/rezepte/${entry.recipe_id}`)}>📖 Rezept ansehen</button>
+        ) : (
+          <p>{entry.title}</p>
+        )}
+        <p className="muted small">Ändern oder entfernen können nur die Eltern.</p>
+      </Modal>
+    );
+  }
   return (
     <Modal
       title={entry.recipe_title ?? entry.title ?? 'Eintrag'}

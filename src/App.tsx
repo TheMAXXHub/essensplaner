@@ -72,7 +72,7 @@ function Shell() {
     <div className={`shell${kiosk ? ' kiosk' : ''}${me.role === 'child' ? ' kid' : ''}`}>
       <nav className="nav" aria-label="Hauptnavigation">
         <div className="brand">🍽️ <span>Essensplaner</span></div>
-        {NAV.filter((n) => me.role === 'parent' || n.to !== '/einstellungen').map((n) => (
+        {NAV.filter((n) => me.role === 'parent' || !['/einstellungen', '/einkauf'].includes(n.to)).map((n) => (
           <NavLink key={n.to} to={n.to} className="nav-link">
             <span className="nav-icon" aria-hidden>{n.icon}</span>
             <span className="nav-label">{n.label}</span>

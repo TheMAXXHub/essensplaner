@@ -7,8 +7,7 @@ Kategorien ordnen, die Woche planen und daraus eine sortierte Einkaufsliste je L
 Läuft responsiv auf Handy und Rechner und später als Unterseite im Home-Assistant-Familiendashboard
 auf einem Touchscreen.
 
-Die getroffenen Entscheidungen stehen in Abschnitt 9. Was noch nicht bestätigt ist, steht nummeriert in
-Abschnitt 10 und kann einfach per Nummer bestätigt oder geändert werden.
+Die getroffenen Entscheidungen stehen in den Abschnitten 9 und 10.
 
 ---
 
@@ -232,20 +231,18 @@ möglich sind. Freitext wie „1 Prise“ oder „etwas“ bleibt als Einheit oh
    Repositories (Alternative: separates öffentliches Add-on-Repository).
 2. ~~Hardware~~ → entschieden: vorhandener **Mac mini 2018** mit Home Assistant OS in VirtualBox; späterer Umzug auf Green/Mini-PC per Backup möglich.
 
-## 10. Noch zu bestätigen
+## 10. Weitere Entscheidungen (28.11.2026)
 
-Bis zur Antwort gilt jeweils der Vorschlag.
-
-1. **Mahlzeiten im Wochenplan:** Frühstück, Mittag, Abend. *(Snacks oder Pausenbrot dazu?)*
-2. **Was Kinder dürfen:** Rezepte ansehen, liken und Gerichte einplanen; Rezepte ändern oder
-   löschen nur Eltern. *(Alternative: Kinder dürfen nur liken und wünschen, einplanen nur Eltern.)*
-3. **Rezeptkategorien zum Start:** Frühstück, Vorspeisen, Hauptgerichte, Abendessen, Kinder,
-   Desserts, Geburtstag. *(Jederzeit in den Einstellungen änderbar.)*
-4. **Bäcker:** eine gemeinsame Liste „Bäcker“ statt einer eigenen Liste je Bäcker.
-5. **Einkaufskategorien zum Start:** Obst & Gemüse, Brot & Backwaren, Milch & Käse, Fleisch & Fisch,
-   Nudeln/Reis/Getreide, Backen, Gewürze & Öle, Konserven & Gläser, Tiefkühl, Getränke,
-   Süßes & Snacks, Drogerie & Haushalt, Sonstiges.
-6. **Woche und Einkaufsliste:** Die Woche beginnt am Montag; „Einkaufsliste erstellen“ nimmt
-   standardmäßig Montag bis Sonntag der angezeigten Woche.
-7. **Portionen:** Neue Rezepte starten mit 4 Portionen.
-
+1. **Mahlzeiten:** Frühstück, Mittag, Abend. Keine Snacks oder Pausenbrote.
+2. **Kinder:** dürfen Rezepte ansehen, liken und Gerichte in den Wochenplan wählen. Einträge ändern,
+   verschieben oder löschen, Einkaufslisten bearbeiten, Rezepte bearbeiten und Einstellungen
+   sind den Eltern vorbehalten. Die Einkaufsliste ist für Kinder ausgeblendet.
+3. **Rezeptkategorien:** Startkategorien passen; Eltern können jederzeit neue anlegen, umbenennen,
+   löschen und sortieren (Einstellungen).
+4. **Bäcker:** eine gemeinsame Liste „Bäcker“.
+5. **Einkaufskategorien:** Obst & Gemüse, Brot & Backwaren, Milch & Käse, Fleisch & Fisch,
+   Nudeln/Reis/Getreide, Backen, Gewürze & Öle, **Soßen**, Konserven & Gläser, Tiefkühl, Getränke,
+   Süßes & Snacks, **Hygiene**, **Haushalt**, Sonstiges. Frei anlegen, ändern, löschen und sortieren
+   in den Einstellungen.
+6. **Woche:** beginnt am Montag; die Einkaufsliste nimmt Montag bis Sonntag.
+7. **Portionen:** neue Rezepte starten mit 4 Portionen.

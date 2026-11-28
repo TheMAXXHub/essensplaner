@@ -48,6 +48,8 @@ export function shoppingRouter(db: DB, events: EventHub) {
   const r = Router();
   const parent = requireParent(db);
   const changed = () => events.broadcast('shopping');
+  // Einkaufslisten ansehen dürfen alle, ändern nur Eltern
+  r.use((req, res, next) => (req.method === 'GET' ? next() : parent(req, res, next)));
 
   // ---------- Listen (Läden) ----------
   r.get('/lists', h((_req, res) => {

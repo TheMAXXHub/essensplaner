@@ -1,6 +1,6 @@
 {
   "name": "essensplaner",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Familien-Essensplaner: Rezepte, Wochenplan und Einkaufslisten",
   "type": "module",
@@ -10,6 +10,7 @@
     "dev:server": "tsx watch server/index.ts",
     "dev:web": "vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build:demo": "VITE_DEMO=1 vite build --outDir dist-demo && node scripts/inline-demo.mjs",
     "start": "NODE_ENV=production tsx server/index.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"

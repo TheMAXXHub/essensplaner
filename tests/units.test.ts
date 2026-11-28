@@ -52,6 +52,9 @@ describe('Kategorien', () => {
     expect(guessCategory('Spaghetti')).toBe('Nudeln, Reis & Getreide');
     expect(guessCategory('Weizenmehl')).toBe('Backen');
     expect(guessCategory('Irgendwas')).toBe('Sonstiges');
+    expect(guessCategory('Ketchup')).toBe('Soßen');
+    expect(guessCategory('Zahnpasta')).toBe('Hygiene');
+    expect(guessCategory('Spülmittel')).toBe('Haushalt');
   });
 });
 

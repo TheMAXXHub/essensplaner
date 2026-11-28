@@ -5,6 +5,7 @@ import { LikeButton } from '../components/LikeButton';
 import { Modal } from '../components/Modal';
 import { useStore } from '../store';
 import { RECIPE_TYPES, type RecipeSummary, type RecipeType } from '../types';
+import { Icon } from '../components/Icon';
 
 export function RecipeCard({ r, onClick }: { r: RecipeSummary; onClick?(): void }) {
   const type = RECIPE_TYPES.find((t) => t.id === r.type)!;
@@ -17,7 +18,7 @@ export function RecipeCard({ r, onClick }: { r: RecipeSummary; onClick?(): void 
       <div className="recipe-body">
         <h3>{r.title}</h3>
         <div className="muted small">
-          {r.total_minutes ? `⏱ ${r.total_minutes} Min. · ` : ''}
+          {r.total_minutes ? <><Icon name="clock" size={14} /> {r.total_minutes} Min. · </> : ''}
           {r.servings} Portionen{r.source_name ? ` · ${r.source_name}` : ''}
         </div>
         <LikeButton recipeId={r.id} likeUserIds={r.like_user_ids} compact />
@@ -49,17 +50,17 @@ export function RecipesPage() {
   return (
     <div className="page">
       <header className="page-head">
-        <h1>{isParent ? 'Rezepte' : `Hallo ${me?.name}! Was magst du? 👍`}</h1>
+        <h1>{isParent ? 'Rezepte' : `Hallo ${me?.name}! Was magst du?`}</h1>
         {isParent && (
           <div className="row">
-            <button className="btn" onClick={() => setImportOpen(true)}>🔗 Per Link</button>
-            <Link className="btn primary" to="/rezepte/neu">＋ Neues Rezept</Link>
+            <button className="btn" onClick={() => setImportOpen(true)}><Icon name="link" /> Per Link</button>
+            <Link className="btn primary" to="/rezepte/neu"><Icon name="plus" /> Neues Rezept</Link>
           </div>
         )}
       </header>
       <input className="input search" placeholder="Suchen …" value={q} onChange={(e) => setQ(e.target.value)} type="search" />
       <div className="chips scroll">
-        <button className={`chip${onlyLiked ? ' on' : ''}`} onClick={() => setOnlyLiked(!onlyLiked)}>👍 Meine Lieblinge</button>
+        <button className={`chip${onlyLiked ? ' on' : ''}`} onClick={() => setOnlyLiked(!onlyLiked)}><Icon name="thumb" size={16} /> Meine Lieblinge</button>
         {RECIPE_TYPES.filter((t) => t.id !== 'normal').map((t) => (
           <button key={t.id} className={`chip${type === t.id ? ' on' : ''}`} onClick={() => setType(type === t.id ? null : t.id)}>
             {t.icon} {t.label}

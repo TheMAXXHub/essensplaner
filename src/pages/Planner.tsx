@@ -1,18 +1,19 @@
 import { DndContext, DragOverlay, pointerWithin, useDraggable, useDroppable, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { del, get, post, put } from '../api';
 import { Modal } from '../components/Modal';
 import { Stepper } from '../components/PlanDialog';
 import { useDndSensors } from '../components/SortableList';
-import { addDays, dayMonth, today, weekdayLong, weekdayShort, weekNumber, weekStart } from '../dates';
+import { addDays, dayMonth, fromIso, today, weekdayLong, weekdayShort, weekNumber, weekStart } from '../dates';
 import { useLive, useStore } from '../store';
 import { MEALS, RECIPE_TYPES, type Meal, type PlanEntry, type RecipeSummary } from '../types';
+import { Icon, type IconName } from '../components/Icon';
 
 type DragData = { kind: 'recipe'; recipe: RecipeSummary } | { kind: 'entry'; entry: PlanEntry };
 
 export function PlannerPage() {
-  const { recipes, me, toast, refresh } = useStore();
+  const { recipes, me, toast, refresh, isParent } = useStore();
   const nav = useNavigate();
   const [start, setStart] = useState(weekStart(today()));
   const end = addDays(start, 6);
@@ -60,49 +61,68 @@ export function PlannerPage() {
     <div className="page planner">
       <header className="page-head">
         <h1>Wochenplan</h1>
-        <div className="row wrap">
-          <button className="btn" onClick={copyPrev}>⧉ Vorwoche kopieren</button>
-          <button className="btn primary" onClick={() => nav(`/einkauf?vonPlan=${start}`)}>🛒 Einkaufsliste erstellen</button>
-        </div>
+        {isParent && (
+          <div className="row wrap">
+            <button className="btn" onClick={copyPrev}><Icon name="copy" /> Vorwoche kopieren</button>
+            <button className="btn primary" onClick={() => nav(`/einkauf?vonPlan=${start}`)}><Icon name="cart" /> Einkaufsliste erstellen</button>
+          </div>
+        )}
       </header>
       <div className="week-nav">
-        <button className="btn" onClick={() => setStart(addDays(start, -7))} aria-label="Vorherige Woche">‹</button>
-        <button className="btn ghost" onClick={() => setStart(weekStart(today()))}>
+        <button className="btn" onClick={() => setStart(addDays(start, -7))} aria-label="Vorherige Woche"><Icon name="left" /></button>
+        <button className="btn ghost week-label" onClick={() => setStart(weekStart(today()))} title="Zur aktuellen Woche">
           <strong>KW {weekNumber(start)}</strong> · {dayMonth(start)} – {dayMonth(end)}
         </button>
-        <button className="btn" onClick={() => setStart(addDays(start, 7))} aria-label="Nächste Woche">›</button>
+        <button className="btn" onClick={() => setStart(addDays(start, 7))} aria-label="Nächste Woche"><Icon name="right" /></button>
       </div>
 
       <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
         <div className="planner-layout">
           <aside className="planner-recipes card">
             <h2>Rezepte</h2>
-            <p className="muted small">Auf einen Tag ziehen oder beim Tag auf ＋ tippen.</p>
+            <p className="muted small">Auf einen Tag ziehen oder im Kalender auf ＋ tippen.</p>
             <input className="input" type="search" placeholder="Suchen …" value={q} onChange={(e) => setQ(e.target.value)} />
-            <button className={`chip${onlyLiked ? ' on' : ''}`} onClick={() => setOnlyLiked(!onlyLiked)}>👍 Beliebt in der Familie</button>
+            <button className={`chip${onlyLiked ? ' on' : ''}`} onClick={() => setOnlyLiked(!onlyLiked)}><Icon name="thumb" size={16} /> Beliebt in der Familie</button>
             <ul className="drag-list">
               {filtered.map((r) => <DraggableRecipe key={r.id} recipe={r} />)}
               {filtered.length === 0 && <li className="muted small">Keine Rezepte gefunden. <Link to="/rezepte">Zu den Rezepten</Link></li>}
             </ul>
           </aside>
 
-          <div className="week-grid">
-            {days.map((d) => (
-              <section key={d} className={`day card${d === today() ? ' today' : ''}`}>
-                <h3>
-                  <span className="wd-long">{weekdayLong(d)}</span>
-                  <span className="wd-short">{weekdayShort(d)}</span> <small className="muted">{dayMonth(d)}</small>
-                </h3>
-                {MEALS.map((m) => (
-                  <MealCell key={m.id} id={`${d}|${m.id}`} label={m.label} onAdd={() => setPicker({ date: d, meal: m.id })}>
-                    {(entries ?? [])
-                      .filter((e) => e.date === d && e.meal === m.id)
-                      .map((e) => <EntryChip key={e.id} entry={e} onOpen={() => setEditing(e)} />)}
-                  </MealCell>
-                ))}
-              </section>
-            ))}
+          <div className="cal-scroll card">
+            <div className="cal" role="grid" aria-label="Wochenkalender">
+              <div className="cal-corner" />
+              {days.map((d, i) => (
+                <div key={d} role="columnheader" className={`cal-head${d === today() ? ' today' : ''}${i >= 5 ? ' weekend' : ''}`}>
+                  <span className="cal-wd">{weekdayShort(d)}</span>
+                  <span className="cal-date">{fromIso(d).getDate()}</span>
+                </div>
+              ))}
+              {MEALS.map((m) => (
+                <Fragment key={m.id}>
+                  <div className="cal-meal" role="rowheader">
+                    <Icon name={MEAL_ICON[m.id]} size={20} />
+                    <span>{m.label}</span>
+                  </div>
+                  {days.map((d, i) => (
+                    <MealCell key={d} id={`${d}|${m.id}`} label={`${weekdayLong(d)}, ${m.label}`}
+                      className={`${d === today() ? ' today' : ''}${i >= 5 ? ' weekend' : ''}`}
+                      onAdd={() => setPicker({ date: d, meal: m.id })}>
+                      {(entries ?? [])
+                        .filter((e) => e.date === d && e.meal === m.id)
+                        .map((e) => <EntryChip key={e.id} entry={e} canMove={isParent} onOpen={() => setEditing(e)} />)}
+                    </MealCell>
+                  ))}
+                </Fragment>
+              ))}
+            </div>
           </div>
+        </div>
+        <div className="cal-legend" aria-label="Legende">
+          <span><i style={{ background: 'var(--oak)' }} />Normal</span>
+          <span><i style={{ background: 'var(--sage)' }} />Thermomix</span>
+          <span><i style={{ background: 'var(--terra)' }} />Airfryer</span>
+          <span><i style={{ background: 'var(--ink-3)' }} />Freitext</span>
         </div>
         <DragOverlay>
           {dragging && (
@@ -137,28 +157,27 @@ function DraggableRecipe({ recipe }: { recipe: RecipeSummary }) {
     <li ref={setNodeRef} {...attributes} {...listeners} className={`drag-recipe${isDragging ? ' dragging' : ''}`}>
       <span aria-hidden>{type.icon}</span>
       <span className="grow">{recipe.title}</span>
-      {recipe.like_user_ids.length > 0 && <span className="small">👍{recipe.like_user_ids.length}</span>}
+      {recipe.like_user_ids.length > 0 && <span className="like-count"><Icon name="thumb" size={14} />{recipe.like_user_ids.length}</span>}
     </li>
   );
 }
 
-function MealCell({ id, label, onAdd, children }: { id: string; label: string; onAdd(): void; children: React.ReactNode }) {
+const MEAL_ICON: Record<Meal, IconName> = { breakfast: 'sunrise', lunch: 'sun', dinner: 'moon' };
+
+function MealCell({ id, label, onAdd, children, className = '' }: { id: string; label: string; onAdd(): void; children: React.ReactNode; className?: string }) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
-    <div ref={setNodeRef} className={`meal-cell${isOver ? ' over' : ''}`}>
-      <div className="meal-label">
-        <span>{label}</span>
-        <button className="icon-btn small" onClick={onAdd} aria-label={`${label} hinzufügen`}>＋</button>
-      </div>
+    <div ref={setNodeRef} role="gridcell" className={`cal-cell${className}${isOver ? ' over' : ''}`}>
       {children}
+      <button className="cal-add" onClick={onAdd} aria-label={`${label} hinzufügen`}><Icon name="plus" size={16} /></button>
     </div>
   );
 }
 
-function EntryChip({ entry, onOpen }: { entry: PlanEntry; onOpen(): void }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `e-${entry.id}`, data: { kind: 'entry', entry } });
+function EntryChip({ entry, onOpen, canMove }: { entry: PlanEntry; onOpen(): void; canMove: boolean }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `e-${entry.id}`, data: { kind: 'entry', entry }, disabled: !canMove });
   return (
-    <div ref={setNodeRef} {...attributes} {...listeners} className={`entry-chip${isDragging ? ' dragging' : ''}${entry.recipe_id ? '' : ' free'}`}
+    <div ref={setNodeRef} {...attributes} {...listeners} className={`entry-chip type-${entry.recipe_type ?? 'free'}${isDragging ? ' dragging' : ''}${entry.recipe_id ? '' : ' free'}`}
       onClick={onOpen} role="button">
       {entry.recipe_id && (
         <span className="entry-thumb" style={entry.image_url ? { backgroundImage: `url("${entry.image_url}")` } : undefined} aria-hidden>
@@ -191,7 +210,7 @@ function PickRecipe({ title, recipes, onClose, onPick, meId }: {
             <button className="pick-item" onClick={() => onPick(r)}>
               <span>{RECIPE_TYPES.find((t) => t.id === r.type)!.icon}</span>
               <span className="grow">{r.title}</span>
-              {meId && r.like_user_ids.includes(meId) && <span>👍</span>}
+              {meId && r.like_user_ids.includes(meId) && <Icon name="thumb" size={14} />}
             </button>
           </li>
         ))}
@@ -205,7 +224,7 @@ function PickRecipe({ title, recipes, onClose, onPick, meId }: {
 }
 
 function EditEntry({ entry, onClose }: { entry: PlanEntry; onClose(): void }) {
-  const { refresh } = useStore();
+  const { refresh, isParent } = useStore();
   const nav = useNavigate();
   const [servings, setServings] = useState(entry.servings);
   const [meal, setMeal] = useState<Meal>(entry.meal);
@@ -215,6 +234,18 @@ function EditEntry({ entry, onClose }: { entry: PlanEntry; onClose(): void }) {
     refresh('plan');
     onClose();
   };
+  if (!isParent) {
+    return (
+      <Modal title={entry.recipe_title ?? entry.title ?? 'Eintrag'} onClose={onClose}>
+        {entry.recipe_id ? (
+          <button className="btn block primary" onClick={() => nav(`/rezepte/${entry.recipe_id}`)}><Icon name="book" /> Rezept ansehen</button>
+        ) : (
+          <p>{entry.title}</p>
+        )}
+        <p className="muted small">Ändern oder entfernen können nur die Eltern.</p>
+      </Modal>
+    );
+  }
   return (
     <Modal
       title={entry.recipe_title ?? entry.title ?? 'Eintrag'}
@@ -228,7 +259,7 @@ function EditEntry({ entry, onClose }: { entry: PlanEntry; onClose(): void }) {
     >
       {entry.recipe_id && (
         <>
-          <button className="btn block" onClick={() => nav(`/rezepte/${entry.recipe_id}`)}>📖 Rezept öffnen</button>
+          <button className="btn block" onClick={() => nav(`/rezepte/${entry.recipe_id}`)}><Icon name="book" /> Rezept öffnen</button>
           <label className="field-label">Portionen</label>
           <Stepper value={servings} onChange={setServings} />
         </>

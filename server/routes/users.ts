@@ -30,7 +30,7 @@ export function usersRouter(db: DB, events: EventHub) {
     const maxSort = (db.prepare('SELECT COALESCE(MAX(sort), -1) AS m FROM users').get() as any).m;
     const info = db
       .prepare('INSERT INTO users (name, role, color, avatar, pin_hash, sort) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(str(b.name, 'name', { required: true, max: 40 }), role, str(b.color, 'color') || '#4f8a5b',
+      .run(str(b.name, 'name', { required: true, max: 40 }), role, str(b.color, 'color') || '#B08458',
         str(b.avatar, 'avatar', { max: 8 }) || '🙂', pin ? hashPin(pin) : null, Number(maxSort) + 1);
     events.broadcast('users');
     res.status(201).json(publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid)));

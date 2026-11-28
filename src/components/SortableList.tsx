@@ -4,6 +4,7 @@ import {
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { ReactNode } from 'react';
+import { Icon } from './Icon';
 
 export function useDndSensors() {
   return useSensors(
@@ -45,7 +46,7 @@ function SortableRow({ id, children }: { id: number; children(handle: ReactNode)
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const handle = (
     <button className="drag-handle" {...attributes} {...listeners} aria-label="Ziehen zum Sortieren">
-      ⠿
+      <Icon name="grip" stroke={3} />
     </button>
   );
   return (

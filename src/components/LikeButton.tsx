@@ -1,6 +1,7 @@
 import { post } from '../api';
 import { useStore } from '../store';
 import { Avatar } from './Avatar';
+import { Icon } from './Icon';
 
 /** Daumen hoch für das aktive Profil, daneben die Avatare aller, die das Rezept mögen */
 export function LikeButton({ recipeId, likeUserIds, compact }: { recipeId: number; likeUserIds: number[]; compact?: boolean }) {
@@ -19,7 +20,7 @@ export function LikeButton({ recipeId, likeUserIds, compact }: { recipeId: numbe
           refresh('recipes');
         }}
       >
-        👍{!compact && <span>{liked ? 'Mag ich' : 'Mögen'}</span>}
+        <Icon name="thumb" size={compact ? 16 : 18} />{!compact && <span>{liked ? 'Mag ich' : 'Mögen'}</span>}
       </button>
       <div className="likers">
         {likers.map((u) => (

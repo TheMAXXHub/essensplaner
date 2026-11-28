@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'parent' CHECK (role IN ('parent','child')),
-  color TEXT NOT NULL DEFAULT '#4f8a5b',
+  color TEXT NOT NULL DEFAULT '#B08458',
   avatar TEXT NOT NULL DEFAULT '🙂',
   pin_hash TEXT,
   sort INTEGER NOT NULL DEFAULT 0

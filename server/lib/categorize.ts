@@ -11,11 +11,13 @@ export const DEFAULT_SHOPPING_CATEGORIES = [
   'Nudeln, Reis & Getreide',
   'Backen',
   'Gewürze & Öle',
+  'Soßen',
   'Konserven & Gläser',
   'Tiefkühl',
   'Getränke',
   'Süßes & Snacks',
-  'Drogerie & Haushalt',
+  'Hygiene',
+  'Haushalt',
   'Sonstiges',
 ] as const;
 
@@ -43,13 +45,24 @@ const KEYWORDS: Record<string, string[]> = {
   Backen: ['mehl', 'zucker', 'hefe', 'backpulver', 'vanille', 'puderzucker', 'stärke', 'speisestärke', 'kakao', 'natron', 'gelatine'],
   'Gewürze & Öle': [
     'olivenöl', 'rapsöl', 'sonnenblumenöl', 'salz', 'pfeffer', 'öl', 'essig', 'paprikapulver', 'curry', 'zimt', 'muskat', 'oregano', 'thymian', 'rosmarin',
-    'chili', 'kreuzkümmel', 'kümmel', 'brühe', 'gewürz', 'senf', 'sojasauce', 'sojasoße', 'honig', 'lorbeer', 'majoran',
+    'chili', 'kreuzkümmel', 'kümmel', 'brühe', 'gewürz', 'honig', 'lorbeer', 'majoran',
   ],
-  'Konserven & Gläser': ['dose', 'passierte', 'tomatenmark', 'kokosmilch', 'kichererbsen', 'mais', 'oliven', 'ketchup', 'mayonnaise', 'pesto', 'marmelade'],
+  Soßen: [
+    'soße', 'sosse', 'sauce', 'ketchup', 'mayonnaise', 'mayo', 'senf', 'sojasauce', 'sojasoße', 'pesto', 'dressing',
+    'remoulade', 'barbecue', 'bbq', 'worcester', 'tabasco', 'sriracha', 'hollandaise', 'aioli',
+  ],
+  'Konserven & Gläser': ['dose', 'passierte', 'tomatenmark', 'kokosmilch', 'kichererbsen', 'mais', 'oliven', 'marmelade'],
   Tiefkühl: ['tk', 'tiefkühl', 'gefroren', 'eis', 'pommes'],
   Getränke: ['wasser', 'saft', 'wein', 'bier', 'limo', 'cola', 'kaffee', 'tee'],
   'Süßes & Snacks': ['schokolade', 'chips', 'kekse', 'gummibär', 'nüsse', 'mandeln', 'haselnüsse', 'walnüsse', 'rosinen'],
-  'Drogerie & Haushalt': ['spülmittel', 'toilettenpapier', 'küchenrolle', 'alufolie', 'backpapier', 'müllbeutel', 'shampoo', 'zahnpasta'],
+  Hygiene: [
+    'toilettenpapier', 'shampoo', 'zahnpasta', 'zahnbürste', 'duschgel', 'deo', 'seife', 'windel', 'taschentücher',
+    'creme', 'sonnencreme', 'rasier', 'wattepads', 'pflaster',
+  ],
+  Haushalt: [
+    'spülmittel', 'spültabs', 'küchenrolle', 'alufolie', 'frischhaltefolie', 'backpapier', 'müllbeutel', 'waschmittel',
+    'weichspüler', 'schwamm', 'putzmittel', 'reiniger', 'gefrierbeutel', 'batterien', 'kerzen',
+  ],
 };
 
 /** Wortgrenzen-tolerante Suche, längste Treffer gewinnen ("paprikapulver" vor "paprika") */

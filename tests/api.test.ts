@@ -89,10 +89,10 @@ describe('API', () => {
     const items = preview
       .filter((p: any) => p.key !== 'zwiebel') // Zwiebel ist noch im Haus
       .flatMap((p: any) => p.quantities.map((q: any) => ({ name: p.name, ...q, category_id: p.category_id })));
-    const added = await call('POST', '/shopping/from-plan', { list_id: lists[0].id, items });
+    const added = await call('POST', '/shopping/from-plan', { list_id: lists[0].id, items }, parentId);
     expect(added.data.added).toBe(2);
     // erneut hinzufügen → Mengen werden addiert, keine Duplikate
-    await call('POST', '/shopping/from-plan', { list_id: lists[0].id, items });
+    await call('POST', '/shopping/from-plan', { list_id: lists[0].id, items }, parentId);
     const listItems = (await call('GET', `/shopping/items?list=${lists[0].id}`)).data;
     expect(listItems).toHaveLength(2);
     expect(listItems.find((i: any) => i.name === 'Spaghetti')).toMatchObject({ amount: 2, unit: 'kg' });
@@ -102,16 +102,27 @@ describe('API', () => {
     const lists = (await call('GET', '/shopping/lists')).data;
     const cats = (await call('GET', '/shopping/categories')).data;
     const tk = cats.find((c: any) => c.name === 'Tiefkühl');
-    const item = (await call('POST', '/shopping/items', { list_id: lists[1].id, name: 'Spinat', amount: 450, unit: 'g' })).data;
+    const item = (await call('POST', '/shopping/items', { list_id: lists[1].id, name: 'Spinat', amount: 450, unit: 'g' }, parentId)).data;
     expect(cats.find((c: any) => c.id === item.category_id).name).toBe('Obst & Gemüse');
-    await call('PUT', `/shopping/items/${item.id}`, { category_id: tk.id });
-    await call('DELETE', `/shopping/items/${item.id}`);
-    const again = (await call('POST', '/shopping/items', { list_id: lists[1].id, name: 'spinat' })).data;
+    await call('PUT', `/shopping/items/${item.id}`, { category_id: tk.id }, parentId);
+    await call('DELETE', `/shopping/items/${item.id}`, undefined, parentId);
+    const again = (await call('POST', '/shopping/items', { list_id: lists[1].id, name: 'spinat' }, parentId)).data;
     expect(again.category_id).toBe(tk.id);
   });
 
+  it('Kinder dürfen einplanen, aber nichts ändern oder löschen', async () => {
+    const recipe = (await call('GET', '/recipes')).data[0];
+    const e = await call('POST', '/plan', { date: '2026-12-20', meal: 'dinner', recipe_id: recipe.id }, childId);
+    expect(e.status).toBe(201);
+    expect((await call('PUT', `/plan/${e.data.id}`, { meal: 'lunch' }, childId)).status).toBe(403);
+    expect((await call('DELETE', `/plan/${e.data.id}`, undefined, childId)).status).toBe(403);
+    expect((await call('DELETE', `/plan/${e.data.id}`, undefined, parentId)).status).toBe(200);
+    const lists = (await call('GET', '/shopping/lists', undefined, childId)).data;
+    expect((await call('POST', '/shopping/items', { list_id: lists[0].id, name: 'Chips' }, childId)).status).toBe(403);
+  });
+
   it('kopiert eine Woche', async () => {
-    const r = await call('POST', '/plan/copy-week', { from: '2026-11-30', to: '2026-12-07' });
+    const r = await call('POST', '/plan/copy-week', { from: '2026-11-30', to: '2026-12-07' }, parentId);
     expect(r.data.copied).toBe(2);
     expect((await call('GET', '/plan?from=2026-12-07&to=2026-12-13')).data).toHaveLength(2);
   });

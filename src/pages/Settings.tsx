@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { BASE_PATH, del, get, post, put } from '../api';
 import { Avatar } from '../components/Avatar';
+import { ConfirmButton } from '../components/ConfirmButton';
 import { Modal } from '../components/Modal';
 import { SortableList } from '../components/SortableList';
 import { useLive, useStore } from '../store';
 import type { Category, Role, User } from '../types';
+import { Icon } from '../components/Icon';
 
 const AVATARS = ['👩‍🍳', '👨‍🍳', '👩', '👨', '👧', '👦', '🧒', '👶', '👵', '👴', '🦊', '🐻', '🐼', '🐱', '🐶', '🦄', '🦖', '🐸', '🐧', '🚀', '⚽', '🌻'];
-const COLORS = ['#4f8a5b', '#2f7dd1', '#d1612f', '#b33f8f', '#7b5cd6', '#c9a227', '#2aa198', '#d14f4f'];
+const COLORS = ['#B08458', '#8E9B76', '#C47E57', '#D3BC97', '#B98B80', '#8593A0', '#A39761', '#7A5E47'];
 
 export interface ProfileData {
   name: string;
@@ -108,13 +110,12 @@ function NamedListEditor({ title, items, basePath, topic, placeholder, canDelete
             ) : (
               <>
                 <span className="grow">{it.name}</span>
-                <button className="icon-btn" onClick={() => { setEditing(it.id); setEditName(it.name); }} aria-label={`${it.name} umbenennen`}>✏️</button>
+                <button className="icon-btn" onClick={() => { setEditing(it.id); setEditName(it.name); }} aria-label={`${it.name} umbenennen`}><Icon name="edit" /></button>
                 {canDelete && (
-                  <button className="icon-btn" aria-label={`${it.name} löschen`} onClick={async () => {
-                    if (!confirm(`„${it.name}“ löschen?`)) return;
+                  <ConfirmButton className="icon-btn" label={`${it.name} löschen`} question="Löschen?" onConfirm={async () => {
                     await del(`${basePath}/${it.id}`);
                     refresh(topic);
-                  }}>🗑</button>
+                  }}><Icon name="trash" /></ConfirmButton>
                 )}
               </>
             )}
@@ -129,7 +130,7 @@ function NamedListEditor({ title, items, basePath, topic, placeholder, canDelete
         refresh(topic);
       }}>
         <input className="input grow" placeholder={placeholder} value={name} onChange={(e) => setName(e.target.value)} />
-        <button className="btn" disabled={!name.trim()}>＋</button>
+        <button className="btn" disabled={!name.trim()} aria-label="Hinzufügen"><Icon name="plus" /></button>
       </form>
     </section>
   );
@@ -157,18 +158,17 @@ export function SettingsPage() {
               <span className="grow">
                 {u.name} <span className="muted small">· {u.role === 'parent' ? 'Eltern' : 'Kind'}{u.has_pin ? ' · PIN' : ''}{u.id === me?.id ? ' · du' : ''}</span>
               </span>
-              {isParent && <button className="icon-btn" onClick={() => setEditUser(u)} aria-label={`${u.name} bearbeiten`}>✏️</button>}
+              {isParent && <button className="icon-btn" onClick={() => setEditUser(u)} aria-label={`${u.name} bearbeiten`}><Icon name="edit" /></button>}
               {isParent && u.id !== me?.id && (
-                <button className="icon-btn" aria-label={`${u.name} löschen`} onClick={async () => {
-                  if (!confirm(`Profil „${u.name}“ löschen? Likes dieses Profils gehen verloren.`)) return;
+                <ConfirmButton className="icon-btn" label={`${u.name} löschen`} question="Profil löschen?" onConfirm={async () => {
                   await del(`/users/${u.id}`);
                   refresh('users');
-                }}>🗑</button>
+                }}><Icon name="trash" /></ConfirmButton>
               )}
             </li>
           ))}
         </ul>
-        {isParent && <button className="btn" onClick={() => setEditUser('new')}>＋ Familienmitglied</button>}
+        {isParent && <button className="btn" onClick={() => setEditUser('new')}><Icon name="plus" /> Familienmitglied</button>}
       </section>
 
       {isParent && (
@@ -189,7 +189,7 @@ export function SettingsPage() {
       {editUser && (
         <Modal title={editUser === 'new' ? 'Neues Familienmitglied' : `${editUser.name} bearbeiten`} onClose={() => setEditUser(null)}>
           <ProfileForm
-            initial={editUser === 'new' ? { name: '', role: 'child', avatar: '🧒', color: '#2f7dd1' } : editUser}
+            initial={editUser === 'new' ? { name: '', role: 'child', avatar: '🧒', color: '#8593A0' } : editUser}
             hasPin={editUser !== 'new' && editUser.has_pin}
             onSave={async (data) => {
               if (editUser === 'new') await post('/users', data);

@@ -3,6 +3,7 @@ import { NavLink, Navigate, Route, Routes, useSearchParams } from 'react-router-
 import { get, post } from './api';
 import { Avatar } from './components/Avatar';
 import { StoreProvider, useStore } from './store';
+import { resetDemo } from './demo/mockApi';
 import { ProfileSelect } from './pages/ProfileSelect';
 import { RecipesPage } from './pages/Recipes';
 import { RecipeDetailPage } from './pages/RecipeDetail';
@@ -10,6 +11,7 @@ import { RecipeEditPage } from './pages/RecipeEdit';
 import { PlannerPage } from './pages/Planner';
 import { ShoppingPage } from './pages/Shopping';
 import { SettingsPage } from './pages/Settings';
+import { Icon, type IconName } from './components/Icon';
 
 export function App() {
   const [access, setAccess] = useState<'checking' | 'ok' | 'needed'>('checking');
@@ -44,7 +46,7 @@ function AccessGate({ onOk }: { onOk(): void }) {
           }
         }}
       >
-        <h1>🍽️ Essensplaner</h1>
+        <h1 className="brand-title"><span className="brand-mark"><Icon name="logo" size={20} /></span>Essensplaner</h1>
         <p>Bitte den Zugangscode des Haushalts eingeben.</p>
         <input className="input" type="password" value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
         {err && <p className="error">{err}</p>}
@@ -55,10 +57,10 @@ function AccessGate({ onOk }: { onOk(): void }) {
 }
 
 const NAV = [
-  { to: '/rezepte', label: 'Rezepte', icon: '📖' },
-  { to: '/plan', label: 'Wochenplan', icon: '🗓️' },
-  { to: '/einkauf', label: 'Einkauf', icon: '🛒' },
-  { to: '/einstellungen', label: 'Einstellungen', icon: '⚙️' },
+  { to: '/rezepte', label: 'Rezepte', icon: 'book' as IconName },
+  { to: '/plan', label: 'Wochenplan', icon: 'calendar' as IconName },
+  { to: '/einkauf', label: 'Einkauf', icon: 'cart' as IconName },
+  { to: '/einstellungen', label: 'Einstellungen', icon: 'settings' as IconName },
 ];
 
 function Shell() {
@@ -71,10 +73,10 @@ function Shell() {
   return (
     <div className={`shell${kiosk ? ' kiosk' : ''}${me.role === 'child' ? ' kid' : ''}`}>
       <nav className="nav" aria-label="Hauptnavigation">
-        <div className="brand">🍽️ <span>Essensplaner</span></div>
-        {NAV.filter((n) => me.role === 'parent' || n.to !== '/einstellungen').map((n) => (
+        <div className="brand"><span className="brand-mark"><Icon name="logo" size={20} /></span><span>Essensplaner<small>Familienküche</small></span></div>
+        {NAV.filter((n) => me.role === 'parent' || !['/einstellungen', '/einkauf'].includes(n.to)).map((n) => (
           <NavLink key={n.to} to={n.to} className="nav-link">
-            <span className="nav-icon" aria-hidden>{n.icon}</span>
+            <span className="nav-icon" aria-hidden><Icon name={n.icon} size={20} /></span>
             <span className="nav-label">{n.label}</span>
           </NavLink>
         ))}
@@ -83,6 +85,7 @@ function Shell() {
         </div>
       </nav>
       <main className="main">
+        {import.meta.env.VITE_DEMO === '1' && <DemoBanner />}
         <Routes>
           <Route path="/" element={<Navigate to="/plan" replace />} />
           <Route path="/rezepte" element={<RecipesPage />} />
@@ -108,4 +111,23 @@ function useKiosk(param: string | null): boolean {
   } catch {
     return param === '1';
   }
+}
+
+function DemoBanner() {
+  const [ask, setAsk] = useState(false);
+  return (
+    <div className="demo-banner" role="note">
+      <span>
+        <b>Demo</b> · Deine Änderungen bleiben nur in diesem Browser. Import per Link und Abgleich zwischen Geräten gehen hier nicht.
+      </span>
+      {ask ? (
+        <span className="row">
+          <button className="btn small danger" onClick={() => { resetDemo(); location.reload(); }}>Ja, zurücksetzen</button>
+          <button className="btn small" onClick={() => setAsk(false)}>Abbrechen</button>
+        </span>
+      ) : (
+        <button className="btn small" onClick={() => setAsk(true)}>Beispieldaten zurücksetzen</button>
+      )}
+    </div>
+  );
 }

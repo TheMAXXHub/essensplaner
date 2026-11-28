@@ -5,6 +5,7 @@ import { Modal } from '../components/Modal';
 import { useStore } from '../store';
 import type { User } from '../types';
 import { ProfileForm } from './Settings';
+import { Icon } from '../components/Icon';
 
 /** Profilauswahl beim Start – wie bei einem Streamingdienst */
 export function ProfileSelect() {
@@ -17,10 +18,11 @@ export function ProfileSelect() {
     return (
       <div className="center">
         <div className="card narrow">
-          <h1>🍽️ Willkommen!</h1>
+          <span className="brand-mark big"><Icon name="logo" size={30} /></span>
+      <h1>Willkommen!</h1>
           <p>Lege zuerst dein eigenes Profil an. Weitere Familienmitglieder kannst du danach in den Einstellungen hinzufügen.</p>
           <ProfileForm
-            initial={{ name: '', role: 'parent', avatar: '👩‍🍳', color: '#4f8a5b' }}
+            initial={{ name: '', role: 'parent', avatar: '👩‍🍳', color: '#B08458' }}
             lockRole
             onSave={async (data) => {
               const u = await post<User>('/users', data);

@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { del, get } from '../api';
 import { LikeButton } from '../components/LikeButton';
+import { ConfirmButton } from '../components/ConfirmButton';
 import { Modal } from '../components/Modal';
 import { PlanDialog, Stepper } from '../components/PlanDialog';
 import { formatAmount } from '../../server/lib/units';
 import { formatTmSettings } from '../../server/lib/thermomix';
 import { useLive, useStore } from '../store';
 import { RECIPE_TYPES, type Recipe, type Step } from '../types';
+import { Icon } from '../components/Icon';
 
 export function StepSettings({ step, type }: { step: Step; type: Recipe['type'] }) {
   if (type === 'thermomix') {
@@ -46,15 +48,15 @@ export function RecipeDetailPage() {
   return (
     <div className="page recipe-detail">
       <header className="page-head">
-        <button className="btn" onClick={() => nav(-1)}>‹ Zurück</button>
+        <button className="btn" onClick={() => nav(-1)}><Icon name="left" /> Zurück</button>
         <div className="row">
           {recipe.type === 'thermomix' && (
             <button className="btn" onClick={async () => setExportText(await get(`/recipes/${recipe.id}/cookidoo`))}>
-              🥣 Für Cookidoo
+              <Icon name="export" /> Für Cookidoo
             </button>
           )}
-          {isParent && <Link className="btn" to={`/rezepte/${recipe.id}/bearbeiten`}>✏️ Bearbeiten</Link>}
-          <button className="btn primary" onClick={() => setPlanOpen(true)}>🗓️ Einplanen</button>
+          {isParent && <Link className="btn" to={`/rezepte/${recipe.id}/bearbeiten`}><Icon name="edit" /> Bearbeiten</Link>}
+          <button className="btn primary" onClick={() => setPlanOpen(true)}><Icon name="calendar" /> Einplanen</button>
         </div>
       </header>
 
@@ -106,18 +108,17 @@ export function RecipeDetailPage() {
         </p>
       )}
       {isParent && (
-        <button
-          className="btn danger"
-          onClick={async () => {
-            if (!confirm(`„${recipe.title}“ wirklich löschen?`)) return;
+        <ConfirmButton
+          question={`„${recipe.title}“ wirklich löschen?`}
+          onConfirm={async () => {
             await del(`/recipes/${recipe.id}`);
             refresh('recipes');
             toast('Rezept gelöscht');
             nav('/rezepte');
           }}
         >
-          🗑 Rezept löschen
-        </button>
+          <Icon name="trash" /> Rezept löschen
+        </ConfirmButton>
       )}
 
       {planOpen && <PlanDialog recipeId={recipe.id} title={recipe.title} servings={servings ?? recipe.servings} onClose={() => setPlanOpen(false)} />}
@@ -134,7 +135,7 @@ export function RecipeDetailPage() {
                 toast('In die Zwischenablage kopiert');
               }}
             >
-              📋 Kopieren
+              <Icon name="clipboard" /> Kopieren
             </button>
           }
         >

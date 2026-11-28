@@ -51,10 +51,10 @@ function fresh(): State {
   const st: State = { seq: 1, users: [], categories: [], recipes: [], likes: [], plan: [], lists: [], shopCats: [], items: [], learned: {} };
   const id = () => st.seq++;
   [
-    ['Mama', 'parent', '👩', '#b33f8f'],
-    ['Papa', 'parent', '👨‍🍳', '#4f8a5b'],
-    ['Großes Kind', 'child', '🦖', '#2f7dd1'],
-    ['Kleines Kind', 'child', '🦄', '#d1612f'],
+    ['Mama', 'parent', '👩', '#B98B80'],
+    ['Papa', 'parent', '👨‍🍳', '#B08458'],
+    ['Großes Kind', 'child', '🦖', '#8E9B76'],
+    ['Kleines Kind', 'child', '🦄', '#C47E57'],
   ].forEach(([name, role, avatar, color], i) => st.users.push({ id: id(), name, role, avatar, color, pin: '', sort: i }));
   ['Frühstück', 'Vorspeisen', 'Hauptgerichte', 'Abendessen', 'Kinder', 'Desserts', 'Geburtstag'].forEach((name, i) =>
     st.categories.push({ id: id(), name, sort: i }),
@@ -213,7 +213,7 @@ function handle(method: string, path: string, q: URLSearchParams, body: any, use
       const pub = (u: Row) => ({ id: u.id, name: u.name, role: u.role, color: u.color, avatar: u.avatar, has_pin: !!u.pin, sort: u.sort });
       if (method === 'GET') return [...S.users].sort(bySort).map(pub);
       if (method === 'POST' && rest.length === 0) {
-        const u = { id: nid(), name: body.name, role: body.role === 'child' ? 'child' : 'parent', color: body.color || '#4f8a5b', avatar: body.avatar || '🙂', pin: body.pin || '', sort: maxSort(S.users) };
+        const u = { id: nid(), name: body.name, role: body.role === 'child' ? 'child' : 'parent', color: body.color || '#B08458', avatar: body.avatar || '🙂', pin: body.pin || '', sort: maxSort(S.users) };
         S.users.push(u);
         return pub(u);
       }

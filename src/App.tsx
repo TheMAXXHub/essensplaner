@@ -11,6 +11,7 @@ import { RecipeEditPage } from './pages/RecipeEdit';
 import { PlannerPage } from './pages/Planner';
 import { ShoppingPage } from './pages/Shopping';
 import { SettingsPage } from './pages/Settings';
+import { Icon, type IconName } from './components/Icon';
 
 export function App() {
   const [access, setAccess] = useState<'checking' | 'ok' | 'needed'>('checking');
@@ -45,7 +46,7 @@ function AccessGate({ onOk }: { onOk(): void }) {
           }
         }}
       >
-        <h1>🍽️ Essensplaner</h1>
+        <h1 className="brand-title"><span className="brand-mark"><Icon name="logo" size={20} /></span>Essensplaner</h1>
         <p>Bitte den Zugangscode des Haushalts eingeben.</p>
         <input className="input" type="password" value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
         {err && <p className="error">{err}</p>}
@@ -56,10 +57,10 @@ function AccessGate({ onOk }: { onOk(): void }) {
 }
 
 const NAV = [
-  { to: '/rezepte', label: 'Rezepte', icon: '📖' },
-  { to: '/plan', label: 'Wochenplan', icon: '🗓️' },
-  { to: '/einkauf', label: 'Einkauf', icon: '🛒' },
-  { to: '/einstellungen', label: 'Einstellungen', icon: '⚙️' },
+  { to: '/rezepte', label: 'Rezepte', icon: 'book' as IconName },
+  { to: '/plan', label: 'Wochenplan', icon: 'calendar' as IconName },
+  { to: '/einkauf', label: 'Einkauf', icon: 'cart' as IconName },
+  { to: '/einstellungen', label: 'Einstellungen', icon: 'settings' as IconName },
 ];
 
 function Shell() {
@@ -72,10 +73,10 @@ function Shell() {
   return (
     <div className={`shell${kiosk ? ' kiosk' : ''}${me.role === 'child' ? ' kid' : ''}`}>
       <nav className="nav" aria-label="Hauptnavigation">
-        <div className="brand">🍽️ <span>Essensplaner</span></div>
+        <div className="brand"><span className="brand-mark"><Icon name="logo" size={20} /></span><span>Essensplaner<small>Familienküche</small></span></div>
         {NAV.filter((n) => me.role === 'parent' || !['/einstellungen', '/einkauf'].includes(n.to)).map((n) => (
           <NavLink key={n.to} to={n.to} className="nav-link">
-            <span className="nav-icon" aria-hidden>{n.icon}</span>
+            <span className="nav-icon" aria-hidden><Icon name={n.icon} size={20} /></span>
             <span className="nav-label">{n.label}</span>
           </NavLink>
         ))}

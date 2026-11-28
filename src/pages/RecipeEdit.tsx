@@ -7,6 +7,7 @@ import { formatAmount, parseIngredientLine } from '../../server/lib/units';
 import { useStore } from '../store';
 import { RECIPE_TYPES, type Ingredient, type Recipe, type RecipeDraft, type Step } from '../types';
 import { StepSettings } from './RecipeDetail';
+import { Icon } from '../components/Icon';
 
 const TM_TEMPS = ['', '37', '40', '45', '50', '55', '60', '65', '70', '75', '80', '85', '90', '95', '98', '100', '105', '110', '115', '120', '130', '140', '150', '160', 'Varoma'];
 const TM_SPEEDS = ['', 'Sanftrührstufe', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9', '9.5', '10', 'Turbo'];
@@ -78,7 +79,7 @@ export function RecipeEditPage() {
         <h1>{id ? 'Rezept bearbeiten' : 'Neues Rezept'}</h1>
         <div className="row">
           <button className="btn" onClick={() => nav(-1)}>Abbrechen</button>
-          <button className="btn primary" onClick={save} disabled={saving}>💾 Speichern</button>
+          <button className="btn primary" onClick={save} disabled={saving}><Icon name="save" /> Speichern</button>
         </div>
       </header>
       {err && <p className="error">{err}</p>}
@@ -137,7 +138,7 @@ export function RecipeEditPage() {
       <section className="card">
         <div className="row between">
           <h2>Zutaten</h2>
-          <button className="btn" onClick={() => setPasteOpen(true)}>📋 Mehrere einfügen</button>
+          <button className="btn" onClick={() => setPasteOpen(true)}><Icon name="clipboard" /> Mehrere einfügen</button>
         </div>
         <div className="ing-rows">
           {d.ingredients.map((i, idx) => (
@@ -147,9 +148,9 @@ export function RecipeEditPage() {
               <input className="input name" placeholder="Zutat" value={i.name} onChange={(e) => setIng(idx, { name: e.target.value })} />
               <input className="input note" placeholder="Hinweis" value={i.note} onChange={(e) => setIng(idx, { note: e.target.value })} />
               <div className="row-actions">
-                <button className="icon-btn" onClick={() => set('ingredients', move(d.ingredients, idx, -1))} aria-label="Nach oben">↑</button>
-                <button className="icon-btn" onClick={() => set('ingredients', move(d.ingredients, idx, 1))} aria-label="Nach unten">↓</button>
-                <button className="icon-btn" onClick={() => set('ingredients', d.ingredients.filter((_, j) => j !== idx))} aria-label="Entfernen">✕</button>
+                <button className="icon-btn" onClick={() => set('ingredients', move(d.ingredients, idx, -1))} aria-label="Nach oben"><Icon name="up" /></button>
+                <button className="icon-btn" onClick={() => set('ingredients', move(d.ingredients, idx, 1))} aria-label="Nach unten"><Icon name="down" /></button>
+                <button className="icon-btn" onClick={() => set('ingredients', d.ingredients.filter((_, j) => j !== idx))} aria-label="Entfernen"><Icon name="close" /></button>
               </div>
             </div>
           ))}
@@ -157,7 +158,7 @@ export function RecipeEditPage() {
         <datalist id="units">
           {['g', 'kg', 'ml', 'l', 'EL', 'TL', 'Stk.', 'Pck.', 'Dose', 'Bund', 'Prise', 'Zehe', 'Becher', 'Scheibe'].map((u) => <option key={u} value={u} />)}
         </datalist>
-        <button className="btn" onClick={() => set('ingredients', [...d.ingredients, { amount: null, unit: '', name: '', note: '' }])}>＋ Zutat</button>
+        <button className="btn" onClick={() => set('ingredients', [...d.ingredients, { amount: null, unit: '', name: '', note: '' }])}><Icon name="plus" /> Zutat</button>
       </section>
 
       <section className="card">
@@ -167,9 +168,9 @@ export function RecipeEditPage() {
             <div className="row between">
               <strong>Schritt {idx + 1}</strong>
               <div className="row-actions">
-                <button className="icon-btn" onClick={() => set('steps', move(d.steps, idx, -1))} aria-label="Nach oben">↑</button>
-                <button className="icon-btn" onClick={() => set('steps', move(d.steps, idx, 1))} aria-label="Nach unten">↓</button>
-                <button className="icon-btn" onClick={() => set('steps', d.steps.filter((_, j) => j !== idx))} aria-label="Entfernen">✕</button>
+                <button className="icon-btn" onClick={() => set('steps', move(d.steps, idx, -1))} aria-label="Nach oben"><Icon name="up" /></button>
+                <button className="icon-btn" onClick={() => set('steps', move(d.steps, idx, 1))} aria-label="Nach unten"><Icon name="down" /></button>
+                <button className="icon-btn" onClick={() => set('steps', d.steps.filter((_, j) => j !== idx))} aria-label="Entfernen"><Icon name="close" /></button>
               </div>
             </div>
             <textarea className="input" rows={2} value={s.text} onChange={(e) => setStep(idx, { text: e.target.value })}
@@ -204,11 +205,11 @@ export function RecipeEditPage() {
             <div className="preview"><StepSettings step={s} type={d.type} /></div>
           </div>
         ))}
-        <button className="btn" onClick={() => set('steps', [...d.steps, { text: '' }])}>＋ Schritt</button>
+        <button className="btn" onClick={() => set('steps', [...d.steps, { text: '' }])}><Icon name="plus" /> Schritt</button>
       </section>
 
       <div className="row end">
-        <button className="btn primary" onClick={save} disabled={saving}>💾 Speichern</button>
+        <button className="btn primary" onClick={save} disabled={saving}><Icon name="save" /> Speichern</button>
       </div>
 
       {pasteOpen && (

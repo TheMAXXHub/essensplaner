@@ -11,6 +11,7 @@ import { addDays, dayMonth, today, weekStart } from '../dates';
 import { formatAmount, parseIngredientLine } from '../../server/lib/units';
 import { useLive, useStore } from '../store';
 import type { Category, PlanIngredient, ShoppingItem, ShoppingList } from '../types';
+import { Icon } from '../components/Icon';
 
 const LIST_KEY = 'essensplaner.list';
 const qty = (amount: number | null, unit: string) => [formatAmount(amount), unit].filter(Boolean).join(' ');
@@ -67,7 +68,7 @@ export function ShoppingPage() {
     <div className="page shopping">
       <header className="page-head">
         <h1>Einkauf</h1>
-        <button className="btn primary" onClick={() => setPlanOpen(true)}>🗓️ Aus Wochenplan</button>
+        <button className="btn primary" onClick={() => setPlanOpen(true)}><Icon name="calendar" /> Aus Wochenplan</button>
       </header>
 
       <div className="tabs" role="tablist">
@@ -77,7 +78,7 @@ export function ShoppingPage() {
           </button>
         ))}
         {newList === null ? (
-          <button className="tab add" onClick={() => setNewList('')}>＋ Liste</button>
+          <button className="tab add" onClick={() => setNewList('')}><Icon name="plus" /> Liste</button>
         ) : (
           <form className="row" onSubmit={async (e) => {
             e.preventDefault();
@@ -97,7 +98,7 @@ export function ShoppingPage() {
         <>
           <form className="add-bar" onSubmit={add}>
             <input className="input grow" placeholder="Artikel hinzufügen, z. B. „500 g Hackfleisch“" value={text} onChange={(e) => setText(e.target.value)} />
-            <button className="btn primary" disabled={!text.trim()}>＋</button>
+            <button className="btn primary" disabled={!text.trim()} aria-label="Hinzufügen"><Icon name="plus" /></button>
           </form>
 
           {open.length === 0 && done.length === 0 && <div className="empty"><p>Die Liste ist leer.</p></div>}
@@ -112,12 +113,12 @@ export function ShoppingPage() {
                   await post(`/shopping/lists/${activeList.id}/clear-checked`);
                   refresh('shopping');
                   toast('Erledigte Artikel entfernt');
-                }}>🧹 Entfernen</button>
+                }}><Icon name="broom" /> Entfernen</button>
               </div>
               <ul className="items">
                 {done.map((it) => (
                   <li key={it.id} className="item checked">
-                    <button className="check on" onClick={() => toggle(it)} aria-label="Wieder offen">✓</button>
+                    <button className="check on" onClick={() => toggle(it)} aria-label="Wieder offen"><Icon name="check" stroke={3} size={16} /></button>
                     <span className="item-text" onClick={() => setEdit(it)}>{qty(it.amount, it.unit)} {it.name}</span>
                   </li>
                 ))}
@@ -247,8 +248,8 @@ function ItemRow({ it, onToggle, onEdit, onRemove }: { it: ShoppingItem; onToggl
         {it.name}
         {it.from_plan ? <span className="muted small"> · Plan</span> : null}
       </span>
-      <button className="icon-btn" onClick={() => onRemove(it)} aria-label={`${it.name} löschen`} title="Habe ich noch / löschen">✕</button>
-      <button className="drag-handle" {...attributes} {...listeners} aria-label="Ziehen zum Sortieren oder Verschieben">⠿</button>
+      <button className="icon-btn" onClick={() => onRemove(it)} aria-label={`${it.name} löschen`} title="Habe ich noch / löschen"><Icon name="close" /></button>
+      <button className="drag-handle" {...attributes} {...listeners} aria-label="Ziehen zum Sortieren oder Verschieben"><Icon name="grip" stroke={3} /></button>
     </li>
   );
 }
@@ -391,7 +392,7 @@ function FromPlanDialog({ start, lists, cats, defaultList, onClose, onDone }: {
               <ul className="items">
                 {g.rows.map((r) => (
                   <li key={r.key} className={`item${r.take ? '' : ' checked'}`}>
-                    <button className={`check${r.take ? ' on' : ''}`} onClick={() => setRow(r.key, { take: !r.take })} aria-pressed={r.take} aria-label={`${r.name} übernehmen`}>{r.take ? '✓' : ''}</button>
+                    <button className={`check${r.take ? ' on' : ''}`} onClick={() => setRow(r.key, { take: !r.take })} aria-pressed={r.take} aria-label={`${r.name} übernehmen`}>{r.take && <Icon name="check" stroke={3} size={16} />}</button>
                     <AmountInput value={r.amount} onChange={(n) => setRow(r.key, { amount: n })} />
                     <span className="unit">{r.unit}</span>
                     <span className="item-text" onClick={() => setRow(r.key, { take: !r.take })}>

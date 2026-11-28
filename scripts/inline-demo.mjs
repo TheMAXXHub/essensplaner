@@ -9,7 +9,10 @@ const css = fs.readdirSync(path.join(dir, 'assets')).find((f) => f.endsWith('.cs
 const jsCode = fs.readFileSync(path.join(dir, 'assets', js), 'utf8').replace(/<\/script/gi, '<\\/script');
 const cssCode = fs.readFileSync(path.join(dir, 'assets', css), 'utf8');
 const out = `<title>Essensplaner Demo</title>
-<meta name="theme-color" content="#4f8a5b">
+<meta name="theme-color" content="#EFE9E1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>${cssCode}</style>
 <div id="root"></div>
 <script type="module">${jsCode}</script>

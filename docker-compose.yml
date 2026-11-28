@@ -1,0 +1,11 @@
+services:
+  essensplaner:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    environment:
+      # Optional: gemeinsamer Zugangscode für den Haushalt
+      APP_ACCESS_CODE: ${APP_ACCESS_CODE:-}
+    restart: unless-stopped

@@ -3,6 +3,7 @@ import { NavLink, Navigate, Route, Routes, useSearchParams } from 'react-router-
 import { get, post } from './api';
 import { Avatar } from './components/Avatar';
 import { StoreProvider, useStore } from './store';
+import { resetDemo } from './demo/mockApi';
 import { ProfileSelect } from './pages/ProfileSelect';
 import { RecipesPage } from './pages/Recipes';
 import { RecipeDetailPage } from './pages/RecipeDetail';
@@ -83,6 +84,7 @@ function Shell() {
         </div>
       </nav>
       <main className="main">
+        {import.meta.env.VITE_DEMO === '1' && <DemoBanner />}
         <Routes>
           <Route path="/" element={<Navigate to="/plan" replace />} />
           <Route path="/rezepte" element={<RecipesPage />} />
@@ -108,4 +110,23 @@ function useKiosk(param: string | null): boolean {
   } catch {
     return param === '1';
   }
+}
+
+function DemoBanner() {
+  const [ask, setAsk] = useState(false);
+  return (
+    <div className="demo-banner" role="note">
+      <span>
+        <b>Demo</b> · Deine Änderungen bleiben nur in diesem Browser. Import per Link und Abgleich zwischen Geräten gehen hier nicht.
+      </span>
+      {ask ? (
+        <span className="row">
+          <button className="btn small danger" onClick={() => { resetDemo(); location.reload(); }}>Ja, zurücksetzen</button>
+          <button className="btn small" onClick={() => setAsk(false)}>Abbrechen</button>
+        </span>
+      ) : (
+        <button className="btn small" onClick={() => setAsk(true)}>Beispieldaten zurücksetzen</button>
+      )}
+    </div>
+  );
 }

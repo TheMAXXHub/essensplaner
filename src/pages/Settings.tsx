@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BASE_PATH, del, get, post, put } from '../api';
 import { Avatar } from '../components/Avatar';
+import { ConfirmButton } from '../components/ConfirmButton';
 import { Modal } from '../components/Modal';
 import { SortableList } from '../components/SortableList';
 import { useLive, useStore } from '../store';
@@ -110,11 +111,10 @@ function NamedListEditor({ title, items, basePath, topic, placeholder, canDelete
                 <span className="grow">{it.name}</span>
                 <button className="icon-btn" onClick={() => { setEditing(it.id); setEditName(it.name); }} aria-label={`${it.name} umbenennen`}>✏️</button>
                 {canDelete && (
-                  <button className="icon-btn" aria-label={`${it.name} löschen`} onClick={async () => {
-                    if (!confirm(`„${it.name}“ löschen?`)) return;
+                  <ConfirmButton className="icon-btn" label={`${it.name} löschen`} question="Löschen?" onConfirm={async () => {
                     await del(`${basePath}/${it.id}`);
                     refresh(topic);
-                  }}>🗑</button>
+                  }}>🗑</ConfirmButton>
                 )}
               </>
             )}
@@ -159,11 +159,10 @@ export function SettingsPage() {
               </span>
               {isParent && <button className="icon-btn" onClick={() => setEditUser(u)} aria-label={`${u.name} bearbeiten`}>✏️</button>}
               {isParent && u.id !== me?.id && (
-                <button className="icon-btn" aria-label={`${u.name} löschen`} onClick={async () => {
-                  if (!confirm(`Profil „${u.name}“ löschen? Likes dieses Profils gehen verloren.`)) return;
+                <ConfirmButton className="icon-btn" label={`${u.name} löschen`} question="Profil löschen?" onConfirm={async () => {
                   await del(`/users/${u.id}`);
                   refresh('users');
-                }}>🗑</button>
+                }}>🗑</ConfirmButton>
               )}
             </li>
           ))}

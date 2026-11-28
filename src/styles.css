@@ -16,7 +16,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #161815;
     --card: #20231f;
     --text: #ecede8;
@@ -147,7 +147,10 @@ button.avatar { cursor: pointer; }
 .nav-link.active { color: var(--primary); background: var(--primary-soft); font-weight: 600; }
 .nav-icon { font-size: 1.35rem; }
 .nav-me { padding: 0 6px; }
-.main { padding: 12px 12px 96px; max-width: 1400px; margin: 0 auto; }
+.main {
+  padding-block: 12px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  max-width: 1400px; margin: 0 auto;
+}
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .page-head h1 { margin: 0; }
 
@@ -303,3 +306,13 @@ button.avatar { cursor: pointer; }
 .shell.kid .like-btn.on { transform: scale(1.05); }
 .shell.kid .nav-icon { font-size: 1.7rem; }
 .shell.kid .entry-thumb { width: 40px; height: 40px; font-size: 1.4rem; }
+
+:root[data-theme="dark"] {
+  --bg: #161815; --card: #20231f; --text: #ecede8; --muted: #a2a79c; --line: #33372f;
+  --primary: #6fb07c; --primary-ink: #0d140e; --primary-soft: #26342a; --shadow: none; color-scheme: dark;
+}
+.demo-banner {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  background: var(--primary-soft); border: 1px dashed var(--primary); border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; font-size: 0.85rem;
+}
+.confirm-inline { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }

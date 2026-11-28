@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { del, get } from '../api';
 import { LikeButton } from '../components/LikeButton';
+import { ConfirmButton } from '../components/ConfirmButton';
 import { Modal } from '../components/Modal';
 import { PlanDialog, Stepper } from '../components/PlanDialog';
 import { formatAmount } from '../../server/lib/units';
@@ -106,10 +107,9 @@ export function RecipeDetailPage() {
         </p>
       )}
       {isParent && (
-        <button
-          className="btn danger"
-          onClick={async () => {
-            if (!confirm(`„${recipe.title}“ wirklich löschen?`)) return;
+        <ConfirmButton
+          question={`„${recipe.title}“ wirklich löschen?`}
+          onConfirm={async () => {
             await del(`/recipes/${recipe.id}`);
             refresh('recipes');
             toast('Rezept gelöscht');
@@ -117,7 +117,7 @@ export function RecipeDetailPage() {
           }}
         >
           🗑 Rezept löschen
-        </button>
+        </ConfirmButton>
       )}
 
       {planOpen && <PlanDialog recipeId={recipe.id} title={recipe.title} servings={servings ?? recipe.servings} onClose={() => setPlanOpen(false)} />}

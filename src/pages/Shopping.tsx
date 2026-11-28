@@ -30,6 +30,7 @@ export function ShoppingPage() {
   const activeList = lists?.find((l) => l.id === listId) ?? lists?.[0];
   const [items] = useLive<ShoppingItem[]>('shopping', () => (activeList ? get(`/shopping/items?list=${activeList.id}`) : Promise.resolve([])), [activeList?.id]);
   const [text, setText] = useState('');
+  const [newList, setNewList] = useState<string | null>(null);
   const [edit, setEdit] = useState<ShoppingItem | null>(null);
   const fromPlan = params.get('vonPlan');
   const [planOpen, setPlanOpen] = useState(!!fromPlan);
@@ -75,13 +76,21 @@ export function ShoppingPage() {
             {l.name} {l.open_count > 0 && <span className="count">{l.open_count}</span>}
           </button>
         ))}
-        <button className="tab add" onClick={async () => {
-          const name = prompt('Name der neuen Liste (z. B. Drogerie)');
-          if (!name?.trim()) return;
-          const l = await post<ShoppingList>('/shopping/lists', { name: name.trim() });
-          selectList(l.id);
-          refresh('shopping');
-        }}>＋ Liste</button>
+        {newList === null ? (
+          <button className="tab add" onClick={() => setNewList('')}>＋ Liste</button>
+        ) : (
+          <form className="row" onSubmit={async (e) => {
+            e.preventDefault();
+            if (!newList.trim()) return setNewList(null);
+            const l = await post<ShoppingList>('/shopping/lists', { name: newList.trim() });
+            setNewList(null);
+            selectList(l.id);
+            refresh('shopping');
+          }}>
+            <input id="new-list" className="input" autoFocus placeholder="z. B. Drogerie" value={newList} onChange={(e) => setNewList(e.target.value)} onBlur={() => !newList.trim() && setNewList(null)} />
+            <button className="btn primary">OK</button>
+          </form>
+        )}
       </div>
 
       {activeList && (

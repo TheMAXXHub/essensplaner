@@ -3,6 +3,7 @@ import { BASE_PATH, del, get, post, put } from '../api';
 import { Avatar } from '../components/Avatar';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { Modal } from '../components/Modal';
+import { Tray } from '../components/Tray';
 import { SortableList } from '../components/SortableList';
 import { useLive, useStore } from '../store';
 import type { Category, Role, User } from '../types';
@@ -43,10 +44,10 @@ export function ProfileForm({ initial, onSave, lockRole, hasPin }: { initial: Pr
       {!lockRole && (
         <>
           <label className="field-label">Rolle</label>
-          <div className="segmented">
-            <button type="button" className={d.role === 'parent' ? 'on' : ''} onClick={() => setD({ ...d, role: 'parent' })}>Eltern – darf alles</button>
-            <button type="button" className={d.role === 'child' ? 'on' : ''} onClick={() => setD({ ...d, role: 'child' })}>Kind – ansehen & liken</button>
-          </div>
+          <Tray className="full">
+            <button type="button" className={`tray-key${d.role === 'parent' ? ' on' : ''}`} onClick={() => setD({ ...d, role: 'parent' })}>Eltern – darf alles</button>
+            <button type="button" className={`tray-key${d.role === 'child' ? ' on' : ''}`} onClick={() => setD({ ...d, role: 'child' })}>Kind – ansehen & liken</button>
+          </Tray>
         </>
       )}
       <label className="field-label">Bild</label>

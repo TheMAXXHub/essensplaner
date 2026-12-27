@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { get, post } from './api';
 import { Avatar } from './components/Avatar';
+import { Tray } from './components/Tray';
 import { StoreProvider, useStore } from './store';
 import { resetDemo } from './demo/mockApi';
 import { ProfileSelect } from './pages/ProfileSelect';
@@ -74,12 +75,14 @@ function Shell() {
     <div className={`shell${kiosk ? ' kiosk' : ''}${me.role === 'child' ? ' kid' : ''}`}>
       <nav className="nav" aria-label="Hauptnavigation">
         <div className="brand"><span className="brand-mark"><Icon name="logo" size={20} /></span><span>Essensplaner<small>Familienküche</small></span></div>
-        {NAV.filter((n) => me.role === 'parent' || !['/einstellungen', '/einkauf'].includes(n.to)).map((n) => (
-          <NavLink key={n.to} to={n.to} className="nav-link">
-            <span className="nav-icon" aria-hidden><Icon name={n.icon} size={20} /></span>
-            <span className="nav-label">{n.label}</span>
-          </NavLink>
-        ))}
+        <Tray>
+          {NAV.filter((n) => me.role === 'parent' || !['/einstellungen', '/einkauf'].includes(n.to)).map((n) => (
+            <NavLink key={n.to} to={n.to} className="nav-link">
+              <span className="nav-icon" aria-hidden><Icon name={n.icon} size={20} /></span>
+              <span className="nav-label">{n.label}</span>
+            </NavLink>
+          ))}
+        </Tray>
         <div className="nav-me">
           <Avatar user={me} size={40} onClick={() => setMe(null)} title={`${me.name} – Profil wechseln`} />
         </div>

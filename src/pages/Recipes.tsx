@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { post } from '../api';
 import { LikeButton } from '../components/LikeButton';
 import { Modal } from '../components/Modal';
+import { Tray } from '../components/Tray';
 import { useStore } from '../store';
 import { RECIPE_TYPES, type RecipeSummary, type RecipeType } from '../types';
 import { Icon } from '../components/Icon';
@@ -59,20 +60,23 @@ export function RecipesPage() {
         )}
       </header>
       <input className="input search" placeholder="Suchen …" value={q} onChange={(e) => setQ(e.target.value)} type="search" />
-      <div className="chips scroll">
+      <div className="filters">
+        <div className="chips">
         <button className={`chip${onlyLiked ? ' on' : ''}`} onClick={() => setOnlyLiked(!onlyLiked)}><Icon name="thumb" size={16} /> Meine Lieblinge</button>
         {RECIPE_TYPES.filter((t) => t.id !== 'normal').map((t) => (
           <button key={t.id} className={`chip${type === t.id ? ' on' : ''}`} onClick={() => setType(type === t.id ? null : t.id)}>
             {t.icon} {t.label}
           </button>
         ))}
-        <span className="chip-sep" />
-        <button className={`chip${cat === null ? ' on' : ''}`} onClick={() => setCat(null)}>Alle</button>
-        {categories.map((c) => (
-          <button key={c.id} className={`chip${cat === c.id ? ' on' : ''}`} onClick={() => setCat(cat === c.id ? null : c.id)}>
-            {c.name}
-          </button>
-        ))}
+        </div>
+        <Tray aria-label="Kategorie">
+          <button className={`tray-key${cat === null ? ' on' : ''}`} onClick={() => setCat(null)}>Alle</button>
+          {categories.map((c) => (
+            <button key={c.id} className={`tray-key${cat === c.id ? ' on' : ''}`} onClick={() => setCat(cat === c.id ? null : c.id)}>
+              {c.name}
+            </button>
+          ))}
+        </Tray>
       </div>
       {list.length === 0 ? (
         <div className="empty">

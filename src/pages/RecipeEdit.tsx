@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { get, post, put } from '../api';
 import { AmountInput } from '../components/AmountInput';
 import { Modal } from '../components/Modal';
+import { Tray } from '../components/Tray';
 import { formatAmount, parseIngredientLine } from '../../server/lib/units';
 import { useStore } from '../store';
 import { RECIPE_TYPES, type Ingredient, type Recipe, type RecipeDraft, type Step } from '../types';
@@ -89,13 +90,13 @@ export function RecipeEditPage() {
         <input className="input" value={d.title} onChange={(e) => set('title', e.target.value)} placeholder="z. B. Spaghetti Bolognese" />
 
         <label className="field-label">Art des Rezepts</label>
-        <div className="segmented">
+        <Tray className="full">
           {RECIPE_TYPES.map((t) => (
-            <button key={t.id} className={d.type === t.id ? 'on' : ''} onClick={() => set('type', t.id)} aria-pressed={d.type === t.id}>
+            <button key={t.id} className={`tray-key${d.type === t.id ? ' on' : ''}`} onClick={() => set('type', t.id)} aria-pressed={d.type === t.id}>
               {t.icon} {t.label}
             </button>
           ))}
-        </div>
+        </Tray>
         {d.type === 'thermomix' && (
           <p className="hint">Bei jedem Schritt kannst du Zeit, Temperatur, Stufe und Linkslauf wie bei Cookidoo angeben.</p>
         )}

@@ -4,6 +4,7 @@ import { addDays, dayMonth, today, weekdayShort, weekStart } from '../dates';
 import { useStore } from '../store';
 import { MEALS, type Meal } from '../types';
 import { Modal } from './Modal';
+import { Tray } from './Tray';
 
 /** Rezept per Tagesauswahl einplanen (Alternative zu Drag and Drop, ideal am Handy) */
 export function PlanDialog({ recipeId, title, servings, onClose }: { recipeId: number; title: string; servings: number; onClose(): void }) {
@@ -48,13 +49,13 @@ export function PlanDialog({ recipeId, title, servings, onClose }: { recipeId: n
         ))}
       </div>
       <label className="field-label">Mahlzeit</label>
-      <div className="chips">
+      <Tray className="full">
         {MEALS.map((m) => (
-          <button key={m.id} className={`chip${meal === m.id ? ' on' : ''}`} onClick={() => setMeal(m.id)}>
+          <button key={m.id} className={`tray-key${meal === m.id ? ' on' : ''}`} aria-pressed={meal === m.id} onClick={() => setMeal(m.id)}>
             {m.label}
           </button>
         ))}
-      </div>
+      </Tray>
       <label className="field-label">Portionen</label>
       <Stepper value={portions} onChange={setPortions} />
     </Modal>

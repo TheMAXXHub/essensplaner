@@ -3,6 +3,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { del, get, post, put } from '../api';
 import { Modal } from '../components/Modal';
+import { Tray } from '../components/Tray';
 import { Stepper } from '../components/PlanDialog';
 import { useDndSensors } from '../components/SortableList';
 import { addDays, dayMonth, fromIso, today, weekdayLong, weekdayShort, weekNumber, weekStart } from '../dates';
@@ -119,7 +120,7 @@ export function PlannerPage() {
           </div>
         </div>
         <div className="cal-legend" aria-label="Legende">
-          <span><i style={{ background: 'var(--oak)' }} />Normal</span>
+          <span><i style={{ background: 'var(--accent)' }} />Normal</span>
           <span><i style={{ background: 'var(--sage)' }} />Thermomix</span>
           <span><i style={{ background: 'var(--terra)' }} />Airfryer</span>
           <span><i style={{ background: 'var(--ink-3)' }} />Freitext</span>
@@ -267,11 +268,11 @@ function EditEntry({ entry, onClose }: { entry: PlanEntry; onClose(): void }) {
       <label className="field-label">Tag</label>
       <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       <label className="field-label">Mahlzeit</label>
-      <div className="chips">
+      <Tray className="full">
         {MEALS.map((m) => (
-          <button key={m.id} className={`chip${meal === m.id ? ' on' : ''}`} onClick={() => setMeal(m.id)}>{m.label}</button>
+          <button key={m.id} className={`tray-key${meal === m.id ? ' on' : ''}`} aria-pressed={meal === m.id} onClick={() => setMeal(m.id)}>{m.label}</button>
         ))}
-      </div>
+      </Tray>
     </Modal>
   );
 }

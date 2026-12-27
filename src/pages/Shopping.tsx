@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { del, get, post, put } from '../api';
 import { AmountInput } from '../components/AmountInput';
 import { Modal } from '../components/Modal';
+import { Tray } from '../components/Tray';
 import { useDndSensors } from '../components/SortableList';
 import { addDays, dayMonth, today, weekStart } from '../dates';
 import { formatAmount, parseIngredientLine } from '../../server/lib/units';
@@ -71,14 +72,14 @@ export function ShoppingPage() {
         <button className="btn primary" onClick={() => setPlanOpen(true)}><Icon name="calendar" /> Aus Wochenplan</button>
       </header>
 
-      <div className="tabs" role="tablist">
+      <Tray className="tabs" role="tablist">
         {(lists ?? []).map((l) => (
-          <button key={l.id} role="tab" aria-selected={activeList?.id === l.id} className={`tab${activeList?.id === l.id ? ' on' : ''}`} onClick={() => selectList(l.id)}>
+          <button key={l.id} role="tab" aria-selected={activeList?.id === l.id} className={`tray-key${activeList?.id === l.id ? ' on' : ''}`} onClick={() => selectList(l.id)}>
             {l.name} {l.open_count > 0 && <span className="count">{l.open_count}</span>}
           </button>
         ))}
         {newList === null ? (
-          <button className="tab add" onClick={() => setNewList('')}><Icon name="plus" /> Liste</button>
+          <button className="tray-key add" onClick={() => setNewList('')}><Icon name="plus" /> Liste</button>
         ) : (
           <form className="row" onSubmit={async (e) => {
             e.preventDefault();
@@ -92,7 +93,7 @@ export function ShoppingPage() {
             <button className="btn primary">OK</button>
           </form>
         )}
-      </div>
+      </Tray>
 
       {activeList && (
         <>
@@ -100,6 +101,15 @@ export function ShoppingPage() {
             <input className="input grow" placeholder="Artikel hinzufügen, z. B. „500 g Hackfleisch“" value={text} onChange={(e) => setText(e.target.value)} />
             <button className="btn primary" disabled={!text.trim()} aria-label="Hinzufügen"><Icon name="plus" /></button>
           </form>
+
+          {items && items.length > 0 && (
+            <div className="progress">
+              <div className="progress-track" role="progressbar" aria-label="Erledigte Artikel" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={done.length}>
+                {done.length > 0 && <i style={{ width: `${(done.length / items.length) * 100}%` }} />}
+              </div>
+              <span>{done.length} von {items.length} erledigt</span>
+            </div>
+          )}
 
           {open.length === 0 && done.length === 0 && <div className="empty"><p>Die Liste ist leer.</p></div>}
 
@@ -377,7 +387,7 @@ function FromPlanDialog({ start, lists, cats, defaultList, onClose, onDone }: {
         <label>Bis <input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
       </div>
       <p className="muted small">
-        Zeitraum {dayMonth(from)} – {dayMonth(to)}. Tippe an, was du noch im Haus hast, dann wird es nicht übernommen.
+        Zeitraum {dayMonth(from)} – {dayMonth(to)} Tippe an, was du noch im Haus hast, dann wird es nicht übernommen.
         Mengen kannst du direkt anpassen.
       </p>
       {rows == null ? <p className="muted">Lädt …</p> : rows.length === 0 ? <p>Im Zeitraum sind keine Rezepte mit Zutaten eingeplant.</p> : (
